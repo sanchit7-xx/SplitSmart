@@ -1,9 +1,17 @@
 import { Platform } from 'react-native';
 
-const PRODUCTION_FALLBACK_URL = 'https://splitsmart-backend.onrender.com/api';
+const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
 function normalizeApiBaseUrl(rawUrl: string | undefined): string {
-  const trimmed = (rawUrl || PRODUCTION_FALLBACK_URL).trim().replace(/\/+$/, '');
+  const trimmed = rawUrl?.trim().replace(/\/+$/, '');
+  if (!trimmed) {
+    if (typeof __DEV__ !== 'undefined' && !__DEV__) {
+      throw new Error(
+        'Missing EXPO_PUBLIC_API_URL environment variable in production.'
+      );
+    }
+    return '';
+  }
   return trimmed.endsWith('/api') ? trimmed : `${trimmed}/api`;
 }
 
@@ -12,7 +20,7 @@ function normalizeApiPath(path: string): string {
   return withLeadingSlash.replace(/^\/api(?=\/|$)/, '') || '/';
 }
 
-export const API_BASE_URL = normalizeApiBaseUrl(process.env.EXPO_PUBLIC_API_URL);
+export const API_BASE_URL = normalizeApiBaseUrl(API_URL);
 
 export class ApiError extends Error {
   status: number;
