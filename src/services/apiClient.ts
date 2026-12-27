@@ -1,12 +1,18 @@
 import { Platform } from 'react-native';
 
-const DEFAULT_BASE_URL =
-  Platform.OS === 'android'
-    ? 'http://10.0.2.2:8000/api'
-    : 'http://localhost:8000/api';
+const PRODUCTION_FALLBACK_URL = 'https://splitsmart-backend.onrender.com/api';
 
-export const API_BASE_URL =
-  process.env.EXPO_PUBLIC_API_BASE_URL?.replace(/\/+$/, '') || DEFAULT_BASE_URL;
+function normalizeApiBaseUrl(rawUrl: string | undefined): string {
+  const trimmed = (rawUrl || PRODUCTION_FALLBACK_URL).trim().replace(/\/+$/, '');
+  return trimmed.endsWith('/api') ? trimmed : `${trimmed}/api`;
+}
+
+function normalizeApiPath(path: string): string {
+  const withLeadingSlash = path.startsWith('/') ? path : `/${path}`;
+  return withLeadingSlash.replace(/^\/api(?=\/|$)/, '') || '/';
+}
+
+export const API_BASE_URL = normalizeApiBaseUrl(process.env.EXPO_PUBLIC_API_URL);
 
 export class ApiError extends Error {
   status: number;
@@ -103,16 +109,18 @@ export async function apiRequest<T>(
     headers.Authorization = `Bearer ${accessToken}`;
   }
 
+  const requestUrl = `${API_BASE_URL}${normalizeApiPath(path)}`;
+
   let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
+    response = await fetch(requestUrl, {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
     throw new ApiError(
-      `Unable to reach SplitSmart backend at ${API_BASE_URL}. Make sure Django is running.`,
+      `Unable to reach SplitSmart backend at ${API_BASE_URL}. Please check your connection and try again.`,
       0
     );
   }
