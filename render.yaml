@@ -19,7 +19,7 @@ services:
       - key: DJANGO_DEBUG
         value: "False"
       - key: DJANGO_ALLOWED_HOSTS
-        value: splitsmart-backend.onrender.com
+        value: splitsmart-0gze.onrender.com
       - key: CORS_ALLOWED_ORIGINS
         sync: false
       - key: DB_ENGINE
@@ -51,7 +51,7 @@ services:
       - key: SPLITWISE_TOKEN_ENCRYPTION_KEY
         sync: false
       - key: SPLITWISE_REDIRECT_URI
-        value: https://splitsmart-backend.onrender.com/api/splitwise/oauth/callback/
+        value: https://splitsmart-0gze.onrender.com/api/splitwise/oauth/callback/
       - key: SPLITWISE_FRONTEND_REDIRECT_URI
         sync: false
       - key: PLAID_CLIENT_ID
