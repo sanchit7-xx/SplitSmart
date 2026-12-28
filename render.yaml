@@ -1,0 +1,62 @@
+databases:
+  - name: splitsmart-db
+    databaseName: splitsmart
+    user: splitsmart
+    plan: free
+
+services:
+  - type: web
+    name: splitsmart-backend
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2
+    healthCheckPath: /api/health/
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: splitsmart-backend.onrender.com
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: DB_ENGINE
+        value: django.db.backends.postgresql
+      - key: DB_NAME
+        fromDatabase:
+          name: splitsmart-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: splitsmart-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: splitsmart-db
+          property: password
+      - key: DB_HOST
+        fromDatabase:
+          name: splitsmart-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: splitsmart-db
+          property: port
+      - key: SPLITWISE_CLIENT_ID
+        sync: false
+      - key: SPLITWISE_CLIENT_SECRET
+        sync: false
+      - key: SPLITWISE_TOKEN_ENCRYPTION_KEY
+        sync: false
+      - key: SPLITWISE_REDIRECT_URI
+        value: https://splitsmart-backend.onrender.com/api/splitwise/oauth/callback/
+      - key: SPLITWISE_FRONTEND_REDIRECT_URI
+        sync: false
+      - key: PLAID_CLIENT_ID
+        sync: false
+      - key: PLAID_SECRET
+        sync: false
+      - key: PLAID_ENV
+        value: sandbox
